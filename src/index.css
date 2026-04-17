@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Segoe+UI&family=Roboto:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", "Roboto", "Helvetica Neue", "Arial", sans-serif;
+  
+  --color-primary: #0284c7;
+  --color-primary-dark: #0369a1;
+  --color-accent: #f0f9ff;
+  --color-text-main: #1e293b;
+  --color-text-muted: #64748b;
+  --color-bg: #f8fafc;
+  --color-card-bg: #ffffff;
+  --color-border-subtle: #e2e8f0;
+  
+  --radius-xl: 16px;
+  --radius-2xl: 16px;
+  --radius-3xl: 16px;
+  --radius-4xl: 16px;
+}
+
+@layer base {
+  body {
+    @apply antialiased text-text-main bg-bg selection:bg-primary/10 selection:text-primary-dark;
+    font-family: var(--font-sans);
+  }
+}
+
+@layer components {
+  .card-professional {
+    @apply bg-card-bg border border-border-subtle rounded-xl shadow-sm;
+  }
+}
+
+

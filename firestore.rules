@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields:
+    //   - uid: string (required, immutable)
+    //   - email: string (required, format: email)
+    //   - displayName: string (required, size: 1-100)
+    //   - role: string (required, enum: ['patient', 'admin'])
+    //   - createdAt: string (required, format: ISO 8601)
+    //
+    // Collection: appointments
+    // Fields:
+    //   - userId: string (required, immutable)
+    //   - patientName: string (required, size: 1-100)
+    //   - email: string (required, format: email)
+    //   - phone: string (required)
+    //   - departmentId: string (required)
+    //   - doctorId: string (required)
+    //   - date: string (required)
+    //   - time: string (required)
+    //   - reason: string (optional)
+    //   - status: string (required, enum: ['pending', 'confirmed', 'cancelled'])
+    //   - createdAt: timestamp (required)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == "alokkumarguptabst@gmail.com";
+    }
+
+    // Matches
+    match /users/{uid} {
+      allow read, write: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+    }
+
+    match /appointments/{appointmentId} {
+      allow read, write: if isAdmin() || (request.auth != null && resource.data.userId == request.auth.uid);
+      allow create: if request.auth != null; // Allow creation for logged in users
+    }
+
+    // Allow connection testing
+    match /_connection_test_/{docId} {
+      allow read, write: if isAuthenticated();
+    }
+  }
+}
